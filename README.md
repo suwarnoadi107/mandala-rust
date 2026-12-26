@@ -1,5 +1,8 @@
 # Mandala MetOcean Data Platform (Rust Full-Stack)
 
+[![CI](https://github.com/suwarnoadi107/mandala-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/suwarnoadi107/mandala-rust/actions/workflows/ci.yml)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/suwarnoadi107/mandala-rust)
+
 A high-performance, end-to-end **Rust** geospatial & meteorological-oceanographic (**MetOcean**) platform designed for full API parity with the Python implementation while delivering lower latency, minimal memory footprint, and high async concurrency:
 
 1. **Frontend API Gateway + Spatial WMS Middleware (`frontend/`)** — Axum + Tokio + Rustls + JWT HS256 (100% compatible with `Flask-JWT-Extended` & AES-256-CBC `users.db`) + Redis singleflight caching + Moka in-memory spatial/tile cache + Power-of-2 Virtual Grid WMS middleware + non-blocking streaming downloads & SSE.
@@ -128,6 +131,13 @@ bash backend/demo/verify_demo.sh
 # Run Python vs Rust backend parity check (if mandala-python stack is also running)
 PY_BASE=http://127.0.0.1:18450 RS_BASE=http://127.0.0.1:18448 python3 backend/tests/parity_check.py
 ```
+
+---
+
+## Free Cloud Demo (GitHub Codespaces & GitHub Actions)
+
+- **Run Full Stack in the Cloud (Free via GitHub Codespaces)**: Click the **Open in GitHub Codespaces** badge above, then run `docker compose up -d --build`. GitHub Codespaces automatically forwards ports `2010` (Rust Frontend Swagger UI), `18448` (Rust Backend), and `19101` (MinIO Console) to HTTPS preview URLs.
+- **Automated CI (Free via GitHub Actions)**: Every push to `main` runs `cargo test` for both `backend/` and `frontend/`, builds the Docker Compose stack, and executes all end-to-end verification scripts.
 
 ---
 

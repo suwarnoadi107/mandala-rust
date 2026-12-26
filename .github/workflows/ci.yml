@@ -1,0 +1,72 @@
+name: CI - Rust Full-Stack Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rust-unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        crate: [backend, frontend]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config cmake libhdf5-dev libnetcdf-dev
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.crate }}
+
+      - name: Run cargo test (${{ matrix.crate }})
+        working-directory: ${{ matrix.crate }}
+        run: cargo test
+
+  docker-fullstack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Build and start Rust full-stack demo
+        run: docker compose up -d --build
+
+      - name: Wait for Rust Backend & Frontend services to become healthy
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:18448/health > /dev/null && curl -sf http://127.0.0.1:2010/apispec_1.json > /dev/null; then
+              echo "Both Rust backend and frontend are healthy!"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose ps
+          docker compose logs --tail=80
+          exit 1
+
+      - name: Run Rust Backend end-to-end demo verification (25 checks)
+        run: bash backend/demo/verify_demo.sh
+
+      - name: Run Rust Full-Stack end-to-end verification (Auth -> Rust FE -> Rust Backend -> MinIO)
+        run: bash demo/verify_fullstack.sh
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=120
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v

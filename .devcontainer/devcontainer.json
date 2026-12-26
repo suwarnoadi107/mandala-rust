@@ -1,0 +1,29 @@
+{
+  "name": "Mandala Rust Full-Stack Demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11"
+    }
+  },
+  "forwardPorts": [2010, 18448, 19101],
+  "portsAttributes": {
+    "2010": {
+      "label": "Rust Frontend API Gateway (Swagger: /apidocs/)",
+      "onAutoForward": "notify"
+    },
+    "18448": {
+      "label": "Rust Backend Data Engine (Swagger: /apidocs/)",
+      "onAutoForward": "silent"
+    },
+    "19101": {
+      "label": "MinIO S3 Console (minioadmin / minioadmin)",
+      "onAutoForward": "silent"
+    }
+  },
+  "postAttachCommand": "echo 'Ready! Run: docker compose up -d --build && bash demo/verify_fullstack.sh'"
+}
