@@ -1,0 +1,140 @@
+# External dataset definitions for Mandala Backend Rust.
+# Adding a new model, grid, or obs collection does NOT require recompiling Rust.
+
+[models.inacawo_wrf_2d]
+lat_dim = "ROW"
+lon_dim = "COL"
+lat_min = -15.0
+lat_max = 15.0
+lon_min = 90.0
+lon_max = 145.0
+starttime = "2024-01-18T12:00:00"
+flip_lat = false
+
+[models.inacawo_ocean_2d]
+lat_dim = "ROW"
+lon_dim = "COL"
+lat_min = -15.0
+lat_max = 15.0
+lon_min = 90.0
+lon_max = 145.0
+starttime = "2024-01-18T12:00:00"
+flip_lat = false
+
+[models.inacawo_wrf_3d]
+lat_dim = "ROW"
+lon_dim = "COL"
+level_dim = "LAY"
+lat_min = -15.0
+lat_max = 15.0
+lon_min = 90.0
+lon_max = 145.0
+levels = [100000.0, 95000.0, 90000.0, 85000.0, 80000.0, 75000.0, 70000.0, 65000.0, 60000.0, 55000.0, 50000.0, 45000.0, 40000.0, 35000.0, 30000.0, 25000.0, 20000.0, 15000.0, 10000.0, 5000.0]
+starttime = "2024-01-18T12:00:00"
+flip_lat = false
+
+[models.inacawo_ocean_3d]
+lat_dim = "ROW"
+lon_dim = "COL"
+level_dim = "LAY"
+lat_min = -15.0
+lat_max = 15.0
+lon_min = 90.0
+lon_max = 145.0
+levels = [0.0, -5.0, -10.0, -15.0, -20.0, -30.0, -40.0, -50.0, -75.0, -100.0, -125.0, -150.0, -200.0, -250.0, -300.0, -400.0, -500.0, -600.0, -800.0, -1000.0, -1200.0, -1500.0, -2000.0]
+starttime = "2024-01-18T12:00:00"
+flip_lat = false
+
+[models.inawaves]
+lat_dim = "lat"
+lon_dim = "lon"
+lat_min = -15.0
+lat_max = 15.0
+lon_min = 90.0
+lon_max = 145.0
+starttime = "2024-10-17T12:00:00"
+flip_lat = false
+
+[models.inaflows]
+lat_dim = "lat"
+lon_dim = "lon"
+level_dim = "depth"
+lat_min = -16.0
+lat_max = 20.0
+lon_min = 80.0
+lon_max = 154.959961
+levels = [0.0, 10.0, 25.0, 50.0, 100.0, 250.0]
+starttime = "2024-10-18T12:00:00"
+flip_lat = false
+
+[grids.bada]
+lat_dim = "lat"
+lon_dim = "lon"
+lat_min = -6.0045
+lat_max = -5.7151
+lon_min = 105.7273
+lon_max = 105.9982
+starttime = "1971-12-31T20:51:24"
+flip_lat = false
+
+[grids.sega]
+lat_dim = "lat"
+lon_dim = "lon"
+lat_min = -8.7734
+lat_max = -8.4389
+lon_min = 115.4486
+lon_max = 115.7938
+starttime = "1973-11-07T11:11:24"
+flip_lat = true
+
+[obs.svp]
+starttime = "2022-02-22T08:00:00"
+status_rule = "svp"
+
+[obs.vaws]
+starttime = "2000-01-01T01:00:00"
+status_rule = "qc_vars"
+qc_vars = [
+  "temperature_QC",
+  "relative_humidity_alti_QC",
+  "pressure_QC",
+  "sea_temperature_QC",
+  "rws_QC",
+  "sog10_QC",
+]
+
+[obs.maws]
+starttime = "2022-04-25T09:40:00"
+status_rule = "qc_vars"
+qc_vars = [
+  "avg_relative_humidity_QC",
+  "battery_level_QC",
+  "dew_point_temperature_QC",
+  "maximum_temperature_QC",
+  "minimum_temperature_QC",
+  "ph_sea_QC",
+  "pressure_QC",
+  "rr10_QC",
+  "rr_QC",
+  "sea_surface_salinity_QC",
+  "sea_temperature_QC",
+  "ssr_sea_QC",
+  "ssr_sea_max_QC",
+  "sunshine_total_QC",
+  "temperature_QC",
+  "tt_logger_QC",
+  "water_sea_level_QC",
+  "wind_direction_QC",
+  "wind_force_QC",
+  "wind_max_1h_QC",
+  "wind_max_1h_direction_QC",
+  "wl_radar_QC",
+]
+
+[obs.arvor_i]
+starttime = "2022-02-25T08:29:21"
+status_rule = "arvor"
+
+[obs.arvor_c]
+starttime = "2022-02-24T00:00:00"
+status_rule = "arvor"

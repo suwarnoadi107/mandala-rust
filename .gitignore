@@ -1,0 +1,48 @@
+# Rust Build Artifacts
+/target
+**/target/
+
+# Environment & Secret Configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# SSL / TLS Private Keys & Certificates
+ssl/
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+
+# SQLite Databases & Local State
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs & Backups
+*.log
+backups/
+*.bak
+*.bak.*
+
+# Python Test/Seeder Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Temporary Export Artifacts
+*.nc
+*.zarr.zip
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

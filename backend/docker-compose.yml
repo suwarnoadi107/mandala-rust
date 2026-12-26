@@ -1,0 +1,123 @@
+name: mandala_rs_demo
+
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: mandala_rs_demo_minio
+    user: "0:0"
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      - MINIO_ROOT_USER=${S3_KEY_API:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${S3_SECRET_API:-minioadmin}
+    ports:
+      - "${MINIO_API_PORT:-19100}:9000"
+      - "${MINIO_CONSOLE_PORT:-19101}:9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  demo-seeder:
+    image: cgr.dev/chainguard/python:latest
+    container_name: mandala_rs_demo_seeder
+    command: ["/demo/seed_dummy_data.py"]
+    environment:
+      - S3_ENDPOINT=http://minio:9000
+      - S3_BUCKET=${S3_BUCKET:-mandala-demo}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_KEY_API=${S3_KEY_API:-minioadmin}
+      - S3_SECRET_API=${S3_SECRET_API:-minioadmin}
+      - SEED_DAYS=${SEED_DAYS:-4}
+    volumes:
+      - ./demo:/demo:ro
+    depends_on:
+      minio:
+        condition: service_started
+    restart: "no"
+
+  redis:
+    image: redis:7-alpine
+    container_name: mandala_rs_demo_redis
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  mandala-rust:
+    build:
+      context: .
+    container_name: mandala_rs_demo_api
+    ports:
+      - "${API_PORT:-18448}:8448"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=8448
+      - MALLOC_ARENA_MAX=2
+      - RUST_LOG=${RUST_LOG:-info,mandala_backend_rust=info}
+      - S3_ENDPOINT=${S3_ENDPOINT:-http://minio:9000}
+      - S3_BUCKET=${S3_BUCKET:-mandala-demo}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_KEY_API=${S3_KEY_API:-minioadmin}
+      - S3_SECRET_API=${S3_SECRET_API:-minioadmin}
+      - S3_WORKER_MODEL=${S3_WORKER_MODEL:-8}
+      - S3_WORKER_OBS=${S3_WORKER_OBS:-8}
+      - S3_MAX_POOL_CONNECTIONS=64
+      - CACHE_REDIS_HOST=redis
+      - CACHE_REDIS_PORT=6379
+      - CACHE_KEY_PREFIX=mandala_rust_
+      - CACHE_DEFAULT_TIMEOUT=300
+      - DISABLE_DATA_CACHE=${DISABLE_DATA_CACHE:-false}
+      - DISABLE_METADATA_CACHE=${DISABLE_METADATA_CACHE:-false}
+      - DATA_CACHE_TTL_HISTORICAL=21600
+      - DATA_CACHE_TTL_MODEL=1800
+      - DATA_CACHE_TTL_OBS=300
+      - METADATA_CACHE_TTL=600
+      - ZARR_METADATA_CACHE_TTL=600
+      - ZARR_METADATA_CACHE_MAXSIZE=256
+      - ZARR_CHUNK_CACHE_ENABLED=${ZARR_CHUNK_CACHE_ENABLED:-true}
+      - ZARR_CHUNK_CACHE_DIR=/var/cache/mandala_zarr_chunks
+      - ZARR_CHUNK_CACHE_MAX_MB=${ZARR_CHUNK_CACHE_MAX_MB:-2048}
+      - ZARR_CHUNK_CACHE_TTL=3600
+      - MODEL_COORD_PRECISION=2
+      - ASYNC_JOB_TTL=3600
+      - DOWNLOAD_TEMP_MAX_AGE_SEC=1800
+      - DATA_HEALTH_DIR=/app/demo/sample_data_health
+      - DATASETS_CONFIG_PATH=/app/config/datasets.toml
+      - TLS_CERT_PATH=${TLS_CERT_PATH:-}
+      - TLS_KEY_PATH=${TLS_KEY_PATH:-}
+      - OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME:-mandala-backend-rust}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      - OTEL_EXPORTER_OTLP_INSECURE=${OTEL_EXPORTER_OTLP_INSECURE:-true}
+    volumes:
+      - ./demo/sample_data_health:/app/demo/sample_data_health:ro
+      - zarr_chunk_cache:/var/cache/mandala_zarr_chunks
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8448/health || curl -f -k https://127.0.0.1:8448/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+      demo-seeder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: mandala_rs_demo_jaeger
+    profiles: ["observability"]
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "${JAEGER_UI_PORT:-16688}:16686"
+    restart: unless-stopped
+
+volumes:
+  minio_data:
+  zarr_chunk_cache:

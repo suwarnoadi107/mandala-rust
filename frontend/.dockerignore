@@ -1,0 +1,7 @@
+target/
+.git/
+.env
+users.db
+ssl/
+*.log
+*.docx

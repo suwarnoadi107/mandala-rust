@@ -1,0 +1,8 @@
+/target
+.env
+users.db
+users.db-journal
+users.db-wal
+users.db-shm
+ssl/
+*.log

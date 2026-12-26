@@ -1,0 +1,5 @@
+radar,variable,location,latest_time
+weather,rain_rate,Demo_Jakarta,2026-12-25 23:00:00
+weather,precipitation_amount_24h,Demo_Jakarta,2026-12-25 23:00:00
+weather,rain_rate,Demo_Surabaya,2026-12-25 23:00:00
+weather,rain_rate,Demo_Denpasar,2026-12-25 23:00:00
